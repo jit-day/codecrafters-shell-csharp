@@ -11,7 +11,7 @@ namespace Commands.Core
             {
                 return new EchoCommand(command);
             }
-            else if (command == "type")
+            else if (command.StartsWith("type"))
             {
                 return new TypeCommand(command);
             }
