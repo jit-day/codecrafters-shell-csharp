@@ -2,9 +2,12 @@ class Program
 {
     static void Main()
     {
-        Console.Write("$ ");
+        while (true)
+        {
+            Console.Write("$ ");
 
-        string command = Console.ReadLine();
-        Console.Write($"{command}: command not found");
+            string command = Console.ReadLine()!;
+            Console.WriteLine($"{command}: command not found");
+        }
     }
 }
