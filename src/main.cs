@@ -1,3 +1,5 @@
+using Commands.Core;
+
 class Program
 {
     static void Main()
@@ -6,26 +8,9 @@ class Program
         {
             Console.Write("$ ");
 
-            string command = Console.ReadLine()!;
-            
-            if (command.StartsWith("echo"))
-            {
-                HandleEcho(command);
-            }
-            else if (command == "exit")
-            {
-                break;
-            }
-            else
-            {
-                Console.WriteLine($"{command}: command not found");
-            }
+            string userCommand = Console.ReadLine()!;
+            ICommand command = CommandBuilder.Create(userCommand);
+            command.Handle();
         }
-    }
-
-    private static void HandleEcho(string command)
-    {
-        string[] parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Console.WriteLine(string.Join(" ", parts.Skip(1)));
     }
 }
