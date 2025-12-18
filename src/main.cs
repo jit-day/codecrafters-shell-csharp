@@ -16,8 +16,10 @@ class Program
             {
                 break;
             }
-
-            Console.WriteLine($"{command}: command not found");
+            else
+            {
+                Console.WriteLine($"{command}: command not found");
+            }
         }
     }
 
