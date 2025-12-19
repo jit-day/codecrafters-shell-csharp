@@ -1,4 +1,5 @@
 using Commands.Core;
+using Utils;
 
 class Program
 {
@@ -8,7 +9,7 @@ class Program
         {
             Console.Write("$ ");
 
-            string userCommand = Console.ReadLine()!;
+            string? userCommand = Console.ReadLine()?.Trim()!;
             ICommand command = CommandBuilder.Create(userCommand);
             command.Handle();
         }
