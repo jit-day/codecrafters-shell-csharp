@@ -4,17 +4,19 @@ namespace Commands.Helpers
 {
     public class InvalidCommand : ICommand
     {
-        public string CommandText { get; }
-        public string SummaryText => $"{CommandText}: not found";
+        public string Name { get; }
+        public string Arguments { get; }
+        public string Summary => $"{Name}: not found";
 
-        public InvalidCommand(string commandText)
+        public InvalidCommand(string name, string arguments)
         {
-            CommandText = commandText;
+            Name = name;
+            Arguments = arguments;
         }
 
         public void Handle()
         {
-            Console.WriteLine($"{CommandText}: command not found");
+            Console.WriteLine($"{Name}: command not found");
         }
     }
 }

@@ -4,16 +4,18 @@ namespace Commands
 {
     public class ExecutableCommand : ICommand
     {
-        public string CommandText { get; }
+        public string Name { get; }
+        public string Arguments { get; }
 
-        public string SummaryText => $"{CommandText} is {filePath}";
+        public string Summary => $"{Name} is {filePath}";
 
         private string filePath;
 
-        public ExecutableCommand(string commandText, string filePath)
+        public ExecutableCommand(string name, string filePath, string arguments)
         {
             this.filePath = filePath;
-            CommandText = commandText;
+            Name = name;
+            Arguments = arguments;
         }
 
         public void Handle()

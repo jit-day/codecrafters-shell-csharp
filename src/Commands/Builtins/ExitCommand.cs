@@ -4,13 +4,13 @@ namespace Commands.Builtins
 {
     public class ExitCommand : ICommand
     {
-        public string CommandText { get; }
+        public string Name { get; } = "exit";
+        public string Arguments { get; }
+        public string Summary => $"{Name} is a shell builtin";
 
-        public string SummaryText => "exit is a shell builtin";
-
-        public ExitCommand(string commandText)
+        public ExitCommand()
         {
-            CommandText = commandText;
+            Arguments = string.Empty;
         }
 
         public void Handle()

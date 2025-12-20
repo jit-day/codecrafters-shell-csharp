@@ -4,20 +4,18 @@ namespace Commands.Builtins
 {
     public class EchoCommand : ICommand
     {
-        public string CommandText { get; }
-        public string SummaryText => "echo is a shell builtin";
+        public string Name { get; } = "echo";
+        public string Arguments { get; }
+        public string Summary => $"{Name} is a shell builtin";
 
-        public EchoCommand(string commandText)
+        public EchoCommand(string arguments)
         {
-            CommandText = commandText;
+            Arguments = arguments;
         }
 
         public void Handle()
         {
-            string[] parts = CommandText.Split(' ', 
-                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-            Console.WriteLine(string.Join(" ", parts.Skip(1)));
+            Console.WriteLine(Arguments);
         }
     }
 }

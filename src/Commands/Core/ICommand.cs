@@ -2,8 +2,9 @@ namespace Commands.Core
 {
     public interface ICommand
     {
-        string CommandText { get; }
-        string SummaryText { get; }
+        string Name { get; }
+        string Arguments { get; }
+        string Summary { get; }
         void Handle();
     }
 }

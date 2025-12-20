@@ -10,41 +10,41 @@ namespace Commands.Core
     {
         public static ICommand Create(string command)
         {
-            if (command.StartsWith("echo"))
-            {
-                return new EchoCommand(command);
-            }
-            else if (command.StartsWith("type"))
-            {
-                return new TypeCommand(command);
-            }
-            else if (command == "exit")
-            {
-                return new ExitCommand(command);
-            }
-            else
-            {
-                // Try to look for the command in available PATHs
-                foreach (string path in PathHelper.ListDirectories())
-                {
-                    if (!Directory.Exists(path))
-                    {
-                        continue;
-                    }
+            string[] parts = command.Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            string commandName = parts[0];
+            string arguments = parts.Length > 1 ? string.Join(" ", parts.Skip(1)) : string.Empty;
 
-                    var filePaths = Directory.EnumerateFiles(path);
-                    foreach (string filePath in filePaths)
+            return commandName switch
+            {
+                "echo" => new EchoCommand(arguments),
+                "type" => new TypeCommand(arguments),
+                "exit" => new ExitCommand(),
+                _ => FindExecutable(commandName, arguments)
+            };
+        }
+
+        private static ICommand FindExecutable(string name, string arguments)
+        {
+            // Try to look for the command in available PATHs
+            foreach (string path in PathHelper.ListDirectories())
+            {
+                if (!Directory.Exists(path))
+                {
+                    continue;
+                }
+
+                var filePaths = Directory.EnumerateFiles(path);
+                foreach (string filePath in filePaths)
+                {
+                    string fileName = Path.GetFileName(filePath);
+                    if (name == fileName && IsExecutable(filePath))
                     {
-                        string fileName = Path.GetFileName(filePath);
-                        if (command == fileName && IsExecutable(filePath))
-                        {
-                            return new ExecutableCommand(command, filePath);
-                        }
+                        return new ExecutableCommand(name, filePath, arguments);
                     }
                 }
             }
 
-            return new InvalidCommand(command);
+            return new InvalidCommand(name, arguments);
         }
 
         private static bool IsExecutable(string filePath)

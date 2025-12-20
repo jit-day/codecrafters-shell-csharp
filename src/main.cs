@@ -10,6 +10,9 @@ class Program
             Console.Write("$ ");
 
             string? userCommand = Console.ReadLine()?.Trim()!;
+            if (string.IsNullOrWhiteSpace(userCommand))
+                continue;
+
             ICommand command = CommandBuilder.Create(userCommand);
             command.Handle();
         }

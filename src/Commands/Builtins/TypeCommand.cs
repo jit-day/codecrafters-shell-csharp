@@ -4,21 +4,20 @@ namespace Commands.Builtins
 {
     public class TypeCommand : ICommand
     {
-        public string CommandText { get; }
+        public string Name { get; } = "type";
+        public string Arguments { get; }
+        public string Summary => $"{Name} is a shell builtin";
 
-        public string SummaryText => "type is a shell builtin";
-
-        public TypeCommand(string commandText)
+        public TypeCommand(string arguments)
         {
-            CommandText = commandText;
+            Arguments = arguments;
         }
 
         public void Handle()
         {
-            string input = CommandText.Substring("type ".Length);
-            ICommand command = CommandBuilder.Create(input);
+            ICommand command = CommandBuilder.Create(Arguments);
 
-            Console.WriteLine(command.SummaryText);
+            Console.WriteLine(command.Summary);
         }
     }
 }
