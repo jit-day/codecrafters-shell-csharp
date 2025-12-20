@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Commands.Core;
 
 namespace Commands
@@ -20,7 +21,27 @@ namespace Commands
 
         public void Handle()
         {
-            // Do nothing for now
+            var process = Process.Start(new ProcessStartInfo(filePath, Arguments)
+            {
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            });
+
+            if (process != null)
+            {
+                string output = process.StandardOutput.ReadToEnd();
+                string error = process.StandardError.ReadToEnd();
+
+                if (!string.IsNullOrEmpty(error))
+                {
+                    Console.Write(error);
+                }    
+                else
+                {
+                    Console.Write(output);
+                }
+            }
         }
     }
 }
