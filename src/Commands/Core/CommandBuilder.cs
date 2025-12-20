@@ -19,6 +19,7 @@ namespace Commands.Core
                 "echo" => new EchoCommand(arguments),
                 "type" => new TypeCommand(arguments),
                 "exit" => new ExitCommand(),
+                "pwd" => new PwdCommand(),
                 _ => FindExecutable(commandName, arguments)
             };
         }
