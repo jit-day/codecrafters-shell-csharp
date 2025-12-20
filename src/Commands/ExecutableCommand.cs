@@ -21,7 +21,7 @@ namespace Commands
 
         public void Handle()
         {
-            var process = Process.Start(new ProcessStartInfo(filePath, Arguments)
+            var process = Process.Start(new ProcessStartInfo(Name, Arguments)
             {
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
