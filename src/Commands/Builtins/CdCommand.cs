@@ -21,6 +21,12 @@ namespace Commands.Builtins
                 .Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                 .FirstOrDefault();
 
+            if (!string.IsNullOrEmpty(newDirectoryPath) && newDirectoryPath.StartsWith('~'))
+            {
+                string homeDirectory = Environment.GetEnvironmentVariable("HOME")!;
+                newDirectoryPath = newDirectoryPath.Replace("~", homeDirectory);
+            }
+
             if (!string.IsNullOrEmpty(newDirectoryPath) && Directory.Exists(newDirectoryPath))
             {
                 Directory.SetCurrentDirectory(newDirectoryPath);
