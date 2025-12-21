@@ -20,6 +20,7 @@ namespace Commands.Core
                 "type" => new TypeCommand(arguments),
                 "exit" => new ExitCommand(),
                 "pwd" => new PwdCommand(),
+                "cd" => new CdCommand(arguments),
                 _ => FindExecutable(commandName, arguments)
             };
         }
