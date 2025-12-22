@@ -103,31 +103,40 @@ namespace Commands.Core
         {
             bool inSingleQuotes = false;
             bool inDoubleQuotes = false;
+            bool escaped = false;
             StringBuilder argument = new();
 
             while (index < command.Length)
             {
-                if (!inDoubleQuotes && command[index] == '\'')
+                if (!inSingleQuotes && !inDoubleQuotes && command[index] == '\\' && !escaped)
+                {
+                    escaped = true;
+                    ++index;
+                    continue;
+                }
+
+                if (!inDoubleQuotes && command[index] == '\'' && !escaped)
                 {
                     inSingleQuotes = !inSingleQuotes;
                     ++index;
                     continue;
                 }
 
-                if (!inSingleQuotes && command[index] == '\"')
+                if (!inSingleQuotes && command[index] == '\"' && !escaped)
                 {
                     inDoubleQuotes = !inDoubleQuotes;
                     ++index;
                     continue;
                 }
 
-                if (!inSingleQuotes && !inDoubleQuotes && command[index] == ' ')
+                if (!inSingleQuotes && !inDoubleQuotes && command[index] == ' ' && !escaped)
                 {
                     ++index;
                     return (argument.Length > 0) ? argument.ToString() : null;
                 }
 
                 argument.Append(command[index]);
+                escaped = false;
                 ++index;
             }
 
