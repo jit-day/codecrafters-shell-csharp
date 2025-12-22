@@ -102,18 +102,26 @@ namespace Commands.Core
         private static string? ReadArgument(string command, ref int index)
         {
             bool inSingleQuotes = false;
+            bool inDoubleQuotes = false;
             StringBuilder argument = new();
 
             while (index < command.Length)
             {
-                if (command[index] == '\'')
+                if (!inDoubleQuotes && command[index] == '\'')
                 {
                     inSingleQuotes = !inSingleQuotes;
                     ++index;
                     continue;
                 }
 
-                if (!inSingleQuotes && command[index] == ' ')
+                if (!inSingleQuotes && command[index] == '\"')
+                {
+                    inDoubleQuotes = !inDoubleQuotes;
+                    ++index;
+                    continue;
+                }
+
+                if (!inSingleQuotes && !inDoubleQuotes && command[index] == ' ')
                 {
                     ++index;
                     return (argument.Length > 0) ? argument.ToString() : null;
