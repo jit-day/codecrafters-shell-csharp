@@ -5,12 +5,12 @@ namespace Commands.Builtins
     public class ExitCommand : ICommand
     {
         public string Name { get; } = "exit";
-        public string Arguments { get; }
+        public IEnumerable<string> Arguments { get; }
         public string Summary => $"{Name} is a shell builtin";
 
         public ExitCommand()
         {
-            Arguments = string.Empty;
+            Arguments = new List<string>();
         }
 
         public void Handle()

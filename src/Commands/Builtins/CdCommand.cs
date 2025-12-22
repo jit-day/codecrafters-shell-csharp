@@ -6,20 +6,18 @@ namespace Commands.Builtins
     {
         public string Name => "cd";
 
-        public string Arguments { get; }
+        public IEnumerable<string> Arguments { get; }
 
         public string Summary => $"{Name} is a shell builtin";
 
-        public CdCommand(string arguments)
+        public CdCommand(IEnumerable<string> arguments)
         {
             Arguments = arguments;
         }
 
         public void Handle()
         {
-            string? newDirectoryPath = Arguments
-                .Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-                .FirstOrDefault();
+            string? newDirectoryPath = Arguments.FirstOrDefault();
 
             if (!string.IsNullOrEmpty(newDirectoryPath) && newDirectoryPath.StartsWith('~'))
             {

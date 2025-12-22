@@ -6,13 +6,13 @@ namespace Commands.Builtins
     {
         public string Name => "pwd";
 
-        public string Arguments { get; }
+        public IEnumerable<string> Arguments { get; }
 
         public string Summary => $"{Name} is a shell builtin";
 
         public PwdCommand()
         {
-            Arguments = string.Empty;
+            Arguments = new List<string>();
         }
 
         public void Handle()

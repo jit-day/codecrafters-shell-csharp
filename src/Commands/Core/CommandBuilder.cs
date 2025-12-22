@@ -10,9 +10,9 @@ namespace Commands.Core
     {
         public static ICommand Create(string command)
         {
-            string[] parts = command.Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-            string commandName = parts[0];
-            string arguments = parts.Length > 1 ? string.Join(" ", parts.Skip(1)) : string.Empty;
+            int index = 0;
+            string commandName = ReadCommandName(command, ref index);
+            IEnumerable<string> arguments = ReadArguments(command, ref index);
 
             return commandName switch
             {
@@ -25,7 +25,7 @@ namespace Commands.Core
             };
         }
 
-        private static ICommand FindExecutable(string name, string arguments)
+        private static ICommand FindExecutable(string name, IEnumerable<string> arguments)
         {
             // Try to look for the command in available PATHs
             foreach (string path in PathHelper.ListDirectories())
@@ -75,6 +75,75 @@ namespace Commands.Core
                 FileAccessPermissions.GroupExecute |
                 FileAccessPermissions.OtherExecute
             );
+        }
+    
+        private static string ReadCommandName(string command, ref int index)
+        {
+            SkipWhitespace(command, ref index);
+
+            int nextStop = index;
+            while (nextStop < command.Length && command[nextStop] != ' ')
+            {
+                ++nextStop;
+            }
+
+            string name = command.Substring(index, nextStop - index);
+            index = nextStop + 1;
+
+            return name;
+        }
+
+        private static IEnumerable<string> ReadArguments(string command, ref int index)
+        {
+            List<string> arguments = new List<string>();
+            while (index < command.Length)
+            {
+                string? arg = ReadArgument(command, ref index);
+                
+                if (!string.IsNullOrEmpty(arg))
+                {
+                    arguments.Add(arg);
+                }
+            }
+
+            return arguments;
+        }
+
+        private static string? ReadArgument(string command, ref int index)
+        {
+            SkipWhitespace(command, ref index);
+            if (index >= command.Length)
+                return null;
+
+            bool isQuoted = command[index] == '\'';
+            char[] delimiters = isQuoted ? ['\''] : [' ', '\''];
+            int startIndex = isQuoted ? index + 1 : index;
+            int nextStop = startIndex;
+
+            while (nextStop < command.Length && !delimiters.Contains(command[nextStop]))
+            {
+                ++nextStop;
+            }
+
+            string argument = command.Substring(startIndex, nextStop - startIndex);
+            index = nextStop + 1;
+
+            if (index < command.Length)
+            {
+                char firstCharOfNextArgument = command[index];
+                if (firstCharOfNextArgument != ' ')
+                {
+                    return argument + ReadArgument(command, ref index);
+                }
+            }
+
+            return argument;
+        }
+
+        private static void SkipWhitespace(string str, ref int index)
+        {
+            while (index < str.Length && str[index] == ' ')
+                ++index;
         }
     }
 }

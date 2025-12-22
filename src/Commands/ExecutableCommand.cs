@@ -6,13 +6,13 @@ namespace Commands
     public class ExecutableCommand : ICommand
     {
         public string Name { get; }
-        public string Arguments { get; }
+        public IEnumerable<string> Arguments { get; }
 
         public string Summary => $"{Name} is {filePath}";
 
         private string filePath;
 
-        public ExecutableCommand(string name, string filePath, string arguments)
+        public ExecutableCommand(string name, string filePath, IEnumerable<string> arguments)
         {
             this.filePath = filePath;
             Name = name;
