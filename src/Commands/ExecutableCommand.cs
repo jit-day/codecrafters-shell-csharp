@@ -25,7 +25,7 @@ namespace Commands
             {
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
-                RedirectStandardError = true
+                RedirectStandardError = true,
             });
 
             if (process != null)

@@ -3,6 +3,7 @@ using Commands.Builtins;
 using Commands.Helpers;
 using Utils;
 using Mono.Unix;
+using System.Text;
 
 namespace Commands.Core
 {
@@ -79,18 +80,7 @@ namespace Commands.Core
     
         private static string ReadCommandName(string command, ref int index)
         {
-            SkipWhitespace(command, ref index);
-
-            int nextStop = index;
-            while (nextStop < command.Length && command[nextStop] != ' ')
-            {
-                ++nextStop;
-            }
-
-            string name = command.Substring(index, nextStop - index);
-            index = nextStop;
-
-            return name;
+            return ReadArgument(command, ref index)!;
         }
 
         private static IEnumerable<string> ReadArguments(string command, ref int index)
@@ -111,39 +101,29 @@ namespace Commands.Core
 
         private static string? ReadArgument(string command, ref int index)
         {
-            SkipWhitespace(command, ref index);
-            if (index >= command.Length)
-                return null;
+            bool inSingleQuotes = false;
+            StringBuilder argument = new();
 
-            bool isQuoted = command[index] == '\'';
-            char[] delimiters = isQuoted ? ['\''] : [' ', '\''];
-            int startIndex = isQuoted ? index + 1 : index;
-            int nextStop = startIndex;
-
-            while (nextStop < command.Length && !delimiters.Contains(command[nextStop]))
+            while (index < command.Length)
             {
-                ++nextStop;
-            }
-
-            string argument = command.Substring(startIndex, nextStop - startIndex);
-            index = nextStop;
-
-            if (index < command.Length)
-            {
-                char firstCharOfNextArgument = command[index];
-                if (firstCharOfNextArgument != ' ')
+                if (command[index] == '\'')
                 {
-                    return argument + ReadArgument(command, ref index);
+                    inSingleQuotes = !inSingleQuotes;
+                    ++index;
+                    continue;
                 }
+
+                if (!inSingleQuotes && command[index] == ' ')
+                {
+                    ++index;
+                    return (argument.Length > 0) ? argument.ToString() : null;
+                }
+
+                argument.Append(command[index]);
+                ++index;
             }
 
-            return argument;
-        }
-
-        private static void SkipWhitespace(string str, ref int index)
-        {
-            while (index < str.Length && str[index] == ' ')
-                ++index;
+            return argument.Length > 0 ? argument.ToString() : null;
         }
     }
 }
