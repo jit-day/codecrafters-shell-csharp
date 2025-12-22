@@ -88,7 +88,7 @@ namespace Commands.Core
             }
 
             string name = command.Substring(index, nextStop - index);
-            index = nextStop + 1;
+            index = nextStop;
 
             return name;
         }
@@ -126,7 +126,7 @@ namespace Commands.Core
             }
 
             string argument = command.Substring(startIndex, nextStop - startIndex);
-            index = nextStop + 1;
+            index = nextStop;
 
             if (index < command.Length)
             {
