@@ -26,39 +26,64 @@ namespace Helpers
 
         public void WriteError(string error)
         {
-            if (!string.IsNullOrEmpty(RedirectErrorTo))
+            try
             {
-                try
+                CreateRedirectionFilesIfRequired();
+
+                if (!string.IsNullOrEmpty(RedirectErrorTo))
                 {
                     File.WriteAllText(RedirectErrorTo!, error);
                 }
-                catch (Exception ex)
+                else
                 {
-                    Console.WriteLine(ex.Message);
+                    Console.Write(error);
                 }
             }
-            else
+            catch (Exception ex)
             {
-                Console.Write(error);
+                Console.WriteLine(ex.Message);
             }
         }
 
         public void WriteOutput(string output)
         {
-            if (!string.IsNullOrEmpty(RedirectOutputTo))
+            try
             {
-                try
+                CreateRedirectionFilesIfRequired();
+
+                if (!string.IsNullOrEmpty(RedirectOutputTo))
                 {
                     File.WriteAllText(RedirectOutputTo!, output);
                 }
-                catch (Exception ex)
+                else
                 {
-                    WriteError(ex.Message + Environment.NewLine);
+                    Console.Write(output);
                 }
             }
-            else
+            catch (Exception ex)
             {
-                Console.Write(output);
+                WriteError(ex.Message + Environment.NewLine);
+            }
+        }
+
+        private void CreateRedirectionFilesIfRequired()
+        {
+            if (!string.IsNullOrEmpty(RedirectOutputTo))
+            {
+                CreateFileIfNotExists(RedirectOutputTo);
+            }
+
+            if (!string.IsNullOrEmpty(RedirectErrorTo))
+            {
+                CreateFileIfNotExists(RedirectErrorTo);
+            }
+        }
+
+        private void CreateFileIfNotExists(string path)
+        {
+            if (!File.Exists(path))
+            {
+                File.Create(path);
             }
         }
     }
