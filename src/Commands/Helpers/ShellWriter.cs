@@ -2,7 +2,7 @@ namespace Helpers
 {
     public class ShellWriter
     {
-        public static string[] RedirectionOperators = new[] { ">", "1>" };
+        public static string[] RedirectionOperators = new[] { ">", "1>", "2>" };
 
         public ShellWriter(IEnumerable<string> arguments)
         {
@@ -11,25 +11,45 @@ namespace Helpers
                 string argument = arguments.ElementAt(i);
                 if (i + 1 < arguments.Count() && (argument == ">" || argument == "1>"))
                 {
-                    RedirectTo = arguments.ElementAt(i + 1);
+                    RedirectOutputTo = arguments.ElementAt(i + 1);
+                }
+
+                if (i + 1 < argument.Count() && argument == "2>")
+                {
+                    RedirectErrorTo = arguments.ElementAt(i + 1);
                 }
             }
         }
 
-        public string? RedirectTo { get; set; }
+        public string? RedirectOutputTo { get; set; }
+        public string? RedirectErrorTo { get; set; }
 
         public void WriteError(string error)
         {
-            Console.Write(error);
+            if (!string.IsNullOrEmpty(RedirectErrorTo))
+            {
+                try
+                {
+                    File.WriteAllText(RedirectErrorTo!, error);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.Message);
+                }
+            }
+            else
+            {
+                Console.Write(error);
+            }
         }
 
         public void WriteOutput(string output)
         {
-            if (!string.IsNullOrEmpty(RedirectTo))
+            if (!string.IsNullOrEmpty(RedirectOutputTo))
             {
                 try
                 {
-                    File.WriteAllText(RedirectTo!, output);
+                    File.WriteAllText(RedirectOutputTo!, output);
                 }
                 catch (Exception ex)
                 {
