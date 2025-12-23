@@ -14,7 +14,7 @@ namespace Helpers
                     RedirectOutputTo = arguments.ElementAt(i + 1);
                 }
 
-                if (i + 1 < argument.Count() && argument == "2>")
+                if (i + 1 < arguments.Count() && argument == "2>")
                 {
                     RedirectErrorTo = arguments.ElementAt(i + 1);
                 }
