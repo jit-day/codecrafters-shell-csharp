@@ -83,7 +83,7 @@ namespace Helpers
         {
             if (!File.Exists(path))
             {
-                File.Create(path);
+                using var _ = File.Create(path);
             }
         }
     }
