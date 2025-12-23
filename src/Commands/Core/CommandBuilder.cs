@@ -108,34 +108,47 @@ namespace Commands.Core
 
             while (index < command.Length)
             {
-                if (!inSingleQuotes && !inDoubleQuotes && command[index] == '\\' && !escaped)
+                char currentChar = command[index];
+                char nextChar = index + 1 < command.Length ? command[index + 1] : '\0';
+
+                if (inDoubleQuotes)
+                {
+                    if (!escaped && currentChar == '\\' && (nextChar == '\"' || nextChar == '\\'))
+                    {
+                        escaped = true;
+                        ++index;
+                        continue;
+                    }
+                }
+
+                if (!inSingleQuotes && !inDoubleQuotes && currentChar == '\\' && !escaped)
                 {
                     escaped = true;
                     ++index;
                     continue;
                 }
 
-                if (!inDoubleQuotes && command[index] == '\'' && !escaped)
+                if (!inDoubleQuotes && currentChar == '\'' && !escaped)
                 {
                     inSingleQuotes = !inSingleQuotes;
                     ++index;
                     continue;
                 }
 
-                if (!inSingleQuotes && command[index] == '\"' && !escaped)
+                if (!inSingleQuotes && currentChar == '\"' && !escaped)
                 {
                     inDoubleQuotes = !inDoubleQuotes;
                     ++index;
                     continue;
                 }
 
-                if (!inSingleQuotes && !inDoubleQuotes && command[index] == ' ' && !escaped)
+                if (!inSingleQuotes && !inDoubleQuotes && currentChar == ' ' && !escaped)
                 {
                     ++index;
                     return (argument.Length > 0) ? argument.ToString() : null;
                 }
 
-                argument.Append(command[index]);
+                argument.Append(currentChar);
                 escaped = false;
                 ++index;
             }
