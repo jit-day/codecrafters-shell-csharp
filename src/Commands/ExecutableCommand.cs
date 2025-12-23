@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Commands.Core;
+using Helpers;
 
 namespace Commands
 {
@@ -7,21 +8,25 @@ namespace Commands
     {
         public string Name { get; }
         public IEnumerable<string> Arguments { get; }
+        public string Summary => $"{Name} is {ExecutableFile}";
+        public string ExecutableFile;
 
-        public string Summary => $"{Name} is {filePath}";
-
-        private string filePath;
+        private ShellWriter shellWriter;
 
         public ExecutableCommand(string name, string filePath, IEnumerable<string> arguments)
         {
-            this.filePath = filePath;
+            ExecutableFile = filePath;
             Name = name;
             Arguments = arguments;
+
+            shellWriter = new ShellWriter(arguments);
         }
 
         public void Handle()
         {
-            var process = Process.Start(new ProcessStartInfo(Name, Arguments)
+            var arguments = Arguments.TakeWhile(arg => !ShellWriter.RedirectionOperators.Contains(arg));
+
+            var process = Process.Start(new ProcessStartInfo(Name, arguments)
             {
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
@@ -35,11 +40,12 @@ namespace Commands
 
                 if (!string.IsNullOrEmpty(error))
                 {
-                    Console.Write(error);
-                }    
-                else
+                    shellWriter.WriteError(error);
+                }
+
+                if (!string.IsNullOrEmpty(output))
                 {
-                    Console.Write(output);
+                    shellWriter.WriteOutput(output);
                 }
             }
         }

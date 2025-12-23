@@ -1,4 +1,5 @@
 using Commands.Core;
+using Helpers;
 
 namespace Commands.Builtins
 {
@@ -8,14 +9,20 @@ namespace Commands.Builtins
         public IEnumerable<string> Arguments { get; }
         public string Summary => $"{Name} is a shell builtin";
 
+        private ShellWriter shellWriter;
+
         public EchoCommand(IEnumerable<string> arguments)
         {
             Arguments = arguments;
+
+            shellWriter = new ShellWriter(arguments);
         }
 
         public void Handle()
         {
-            Console.WriteLine(string.Join(" ", Arguments));
+            var arguments = Arguments.TakeWhile(arg => !ShellWriter.RedirectionOperators.Contains(arg));
+
+            shellWriter.WriteOutput(string.Join(" ", arguments) + Environment.NewLine);
         }
     }
 }

@@ -1,13 +1,12 @@
 using Commands.Core;
+using Helpers;
 
 namespace Commands.Builtins
 {
     public class PwdCommand : ICommand
     {
         public string Name => "pwd";
-
         public IEnumerable<string> Arguments { get; }
-
         public string Summary => $"{Name} is a shell builtin";
 
         public PwdCommand()

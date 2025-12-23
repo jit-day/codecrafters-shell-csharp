@@ -1,4 +1,5 @@
 using Commands.Core;
+using Helpers;
 
 namespace Commands.Helpers
 {
@@ -8,15 +9,19 @@ namespace Commands.Helpers
         public IEnumerable<string> Arguments { get; }
         public string Summary => $"{Name}: not found";
 
+        private ShellWriter shellWriter;
+
         public InvalidCommand(string name, IEnumerable<string> arguments)
         {
             Name = name;
             Arguments = arguments;
+
+            shellWriter = new ShellWriter(arguments);
         }
 
         public void Handle()
         {
-            Console.WriteLine($"{Name}: command not found");
+            shellWriter.WriteError($"{Name}: command not found" + Environment.NewLine);
         }
     }
 }
