@@ -15,7 +15,7 @@ namespace Commands.Helpers
         {
             return commands
                 .Where(c => c.StartsWith(text))
-                .Select(c => c.Substring(text.Length))
+                .Select(c => c.Substring(text.Length) + " ")
                 .ToArray();
         }
     }
