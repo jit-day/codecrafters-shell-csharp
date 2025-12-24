@@ -2,7 +2,7 @@ namespace Helpers
 {
     public class ShellWriter
     {
-        public static string[] RedirectionOperators = new[] { ">", "1>", "2>", ">>", "1>>" };
+        public static string[] RedirectionOperators = new[] { ">", "1>", "2>", ">>", "1>>", "2>>" };
 
         private RedirectionMode redirectionMode;
 
@@ -27,6 +27,11 @@ namespace Helpers
                     redirectionMode = RedirectionMode.Append;
                     RedirectOutputTo = arguments.ElementAt(i + 1);
                 }
+                else if (argument == "2>>")
+                {
+                    redirectionMode = RedirectionMode.Append;
+                    RedirectErrorTo = arguments.ElementAt(i + 1);
+                }
             }
         }
 
@@ -41,7 +46,7 @@ namespace Helpers
 
                 if (!string.IsNullOrEmpty(RedirectErrorTo))
                 {
-                    File.WriteAllText(RedirectErrorTo!, error);
+                    WriteToFile(RedirectErrorTo, error);
                 }
                 else
                 {
@@ -62,7 +67,7 @@ namespace Helpers
 
                 if (!string.IsNullOrEmpty(RedirectOutputTo))
                 {
-                    WriteToFile(RedirectOutputTo!, output);
+                    WriteToFile(RedirectOutputTo, output);
                 }
                 else
                 {
