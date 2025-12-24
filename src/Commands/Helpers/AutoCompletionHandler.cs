@@ -13,10 +13,17 @@ namespace Commands.Helpers
 
         public string[] GetSuggestions(string text, int index)
         {
-            return commands
+            var suggestions = commands
                 .Where(c => c.StartsWith(text))
                 .Select(c => c.Substring(text.Length) + " ")
                 .ToArray();
+
+            if (suggestions.Length == 0)
+            {
+                Console.Write('\x07');
+            }
+
+            return suggestions;
         }
     }
 }
