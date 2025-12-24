@@ -2,21 +2,30 @@ namespace Helpers
 {
     public class ShellWriter
     {
-        public static string[] RedirectionOperators = new[] { ">", "1>", "2>" };
+        public static string[] RedirectionOperators = new[] { ">", "1>", "2>", ">>", "1>>" };
+
+        private RedirectionMode redirectionMode;
 
         public ShellWriter(IEnumerable<string> arguments)
         {
-            for (int i = 0; i < arguments.Count(); ++i)
+            for (int i = 0; i < arguments.Count() - 1; ++i)
             {
                 string argument = arguments.ElementAt(i);
-                if (i + 1 < arguments.Count() && (argument == ">" || argument == "1>"))
+
+                if (argument == ">" || argument == "1>")
                 {
+                    redirectionMode = RedirectionMode.Create;
                     RedirectOutputTo = arguments.ElementAt(i + 1);
                 }
-
-                if (i + 1 < arguments.Count() && argument == "2>")
+                else if (argument == "2>")
                 {
+                    redirectionMode = RedirectionMode.Create;
                     RedirectErrorTo = arguments.ElementAt(i + 1);
+                }
+                else if (argument == ">>" || argument == "1>>")
+                {
+                    redirectionMode = RedirectionMode.Append;
+                    RedirectOutputTo = arguments.ElementAt(i + 1);
                 }
             }
         }
@@ -53,7 +62,7 @@ namespace Helpers
 
                 if (!string.IsNullOrEmpty(RedirectOutputTo))
                 {
-                    File.WriteAllText(RedirectOutputTo!, output);
+                    WriteToFile(RedirectOutputTo!, output);
                 }
                 else
                 {
@@ -63,6 +72,18 @@ namespace Helpers
             catch (Exception ex)
             {
                 WriteError(ex.Message + Environment.NewLine);
+            }
+        }
+
+        private void WriteToFile(string path, string content)
+        {
+            if (redirectionMode == RedirectionMode.Create)
+            {
+                File.WriteAllText(path, content);
+            }
+            else
+            {
+                File.AppendAllText(path, content);
             }
         }
 
@@ -85,6 +106,12 @@ namespace Helpers
             {
                 using var _ = File.Create(path);
             }
+        }
+
+        private enum RedirectionMode
+        {
+            Create,
+            Append
         }
     }
 }
