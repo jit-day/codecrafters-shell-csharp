@@ -1,15 +1,16 @@
 using Commands.Core;
+using Commands.Helpers;
 using Utils;
 
 class Program
 {
     static void Main()
     {
+        ReadLine.AutoCompletionHandler = new AutoCompletionHandler();
+
         while (true)
         {
-            Console.Write("$ ");
-
-            string? userCommand = Console.ReadLine()?.Trim()!;
+            string? userCommand = ReadLine.Read("$ ")?.Trim()!;
             if (string.IsNullOrWhiteSpace(userCommand))
                 continue;
 
