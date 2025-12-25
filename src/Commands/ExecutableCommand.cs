@@ -50,4 +50,6 @@ namespace Commands
             }
         }
     }
+
+    public record ExecutableCommandRef(string Name, string FilePath);
 }

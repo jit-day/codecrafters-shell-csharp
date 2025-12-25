@@ -1,8 +1,6 @@
-using System.Runtime.InteropServices;
 using Commands.Builtins;
 using Commands.Helpers;
 using Utils;
-using Mono.Unix;
 using System.Text;
 
 namespace Commands.Core
@@ -28,54 +26,15 @@ namespace Commands.Core
 
         private static ICommand FindExecutable(string name, IEnumerable<string> arguments)
         {
-            // Try to look for the command in available PATHs
-            foreach (string path in PathHelper.ListDirectories())
+            foreach (var commandRef in PathHelper.ListCommands())
             {
-                if (!Directory.Exists(path))
+                if (name == commandRef.Name)
                 {
-                    continue;
-                }
-
-                var filePaths = Directory.EnumerateFiles(path);
-                foreach (string filePath in filePaths)
-                {
-                    string fileName = Path.GetFileName(filePath);
-                    if (name == fileName && IsExecutable(filePath))
-                    {
-                        return new ExecutableCommand(name, filePath, arguments);
-                    }
+                    return new ExecutableCommand(commandRef.Name, commandRef.FilePath, arguments);
                 }
             }
 
             return new InvalidCommand(name, arguments);
-        }
-
-        private static bool IsExecutable(string filePath)
-        {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                return IsExecutableWindows(filePath);
-            else
-                return IsExecutableUnix(filePath);
-        }
-
-        private static bool IsExecutableWindows(string filePath)
-        {
-            string extension = Path.GetExtension(filePath);
-            return extension.Equals(".exe", StringComparison.OrdinalIgnoreCase) ||
-                extension.Equals(".bat", StringComparison.OrdinalIgnoreCase) ||
-                extension.Equals(".cmd", StringComparison.OrdinalIgnoreCase) ||
-                extension.Equals(".com", StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static bool IsExecutableUnix(string filePath)
-        {
-            var fileInfo = new UnixFileInfo(filePath);
-
-            return fileInfo.FileAccessPermissions.HasFlag(
-                FileAccessPermissions.UserExecute |
-                FileAccessPermissions.GroupExecute |
-                FileAccessPermissions.OtherExecute
-            );
         }
     
         private static string ReadCommandName(string command, ref int index)
