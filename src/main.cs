@@ -1,5 +1,6 @@
 using Commands.Core;
 using Commands.Helpers;
+using ReadLineReboot;
 using Utils;
 
 class Program

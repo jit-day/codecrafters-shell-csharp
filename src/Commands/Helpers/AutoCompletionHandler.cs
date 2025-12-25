@@ -1,4 +1,4 @@
-using System.Linq;
+using ReadLineReboot;
 using Utils;
 
 namespace Commands.Helpers
@@ -16,7 +16,13 @@ namespace Commands.Helpers
 
         public string[] GetSuggestions(string text, int index)
         {
-            var suggestions = builtinCommands
+            string[] matches = GetMatches(text);
+            return matches;
+        }
+
+        private string[] GetMatches(string text)
+        {
+            return builtinCommands
                 .Concat(
                     PathHelper.ListCommands()
                         .Select(c => c.Name)
@@ -25,13 +31,6 @@ namespace Commands.Helpers
                 .Select(c => c.Substring(text.Length) + " ")
                 .OrderBy(c => c)
                 .ToArray();
-
-            if (suggestions.Length == 0)
-            {
-                Console.Write('\x07');
-            }
-
-            return suggestions;
         }
     }
 }
