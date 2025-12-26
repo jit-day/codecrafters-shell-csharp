@@ -1,7 +1,6 @@
 using Commands.Core;
 using Commands.Helpers;
 using ReadLineReboot;
-using Utils;
 
 class Program
 {
@@ -11,7 +10,7 @@ class Program
 
         while (true)
         {
-            string? userCommand = ReadLine.Read("$ ")?.Trim()!;
+            string? userCommand = ReadLine.Read(prompt: "$ ")?.Trim()!;
             if (string.IsNullOrWhiteSpace(userCommand))
                 continue;
 
